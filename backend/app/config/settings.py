@@ -1,0 +1,26 @@
+"""Application configuration loaded from environment variables and a .env file."""
+
+from pathlib import Path
+
+from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+_ENV_FILE = _PROJECT_ROOT / ".env"
+load_dotenv(_ENV_FILE)
+
+
+class Settings(BaseSettings):
+    """Environment-backed settings for the MarketFlow application."""
+
+    app_name: str = "MarketFlow API"
+    database_url: str | None = None
+
+    model_config = SettingsConfigDict(
+        env_file=_ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+settings = Settings()
