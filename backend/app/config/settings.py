@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -15,6 +16,8 @@ class Settings(BaseSettings):
 
     app_name: str = "MarketFlow API"
     database_url: str | None = None
+    jwt_secret_key: str | None = None
+    jwt_access_token_expire_minutes: int = Field(default=30, gt=0)
 
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE,
