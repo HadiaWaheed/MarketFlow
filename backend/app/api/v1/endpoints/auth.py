@@ -1,17 +1,35 @@
 """Authentication API endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.security import (
+    InvalidAccessTokenError,
+    SecurityConfigurationError,
+    verify_access_token,
+)
 from app.db.session import get_db
-from app.schemas.auth import UserRegistrationRequest, UserRegistrationResponse
+from app.schemas.auth import (
+    CurrentUserResponse,
+    TokenResponse,
+    UserLoginRequest,
+    UserRegistrationRequest,
+    UserRegistrationResponse,
+)
 from app.services.auth_service import (
+    AuthenticationUnavailableError,
     DuplicateEmailError,
+    InvalidCredentialsError,
     UserRegistrationError,
+    authenticate_user,
+    create_login_token,
+    get_user_by_id,
     register_user,
 )
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @router.post(
@@ -49,3 +67,78 @@ def register(
         ) from exc
 
     return UserRegistrationResponse.model_validate(user)
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(
+    payload: UserLoginRequest,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Authenticate a user and return a bearer access token."""
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication unavailable",
+        )
+
+    try:
+        user = authenticate_user(db, payload.email, payload.password)
+        access_token = create_login_token(user)
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+        ) from exc
+    except AuthenticationUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication unavailable",
+        ) from exc
+    except SecurityConfigurationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication unavailable",
+        ) from exc
+
+    return TokenResponse(access_token=access_token, token_type="bearer")
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> CurrentUserResponse:
+    """Resolve and validate the bearer-token current user."""
+    if credentials is None or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+        )
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication unavailable",
+        )
+
+    try:
+        payload = verify_access_token(credentials.credentials)
+        user = get_user_by_id(db, payload["sub"])
+    except (InvalidAccessTokenError, InvalidCredentialsError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication failed",
+        ) from exc
+    except (SecurityConfigurationError, AuthenticationUnavailableError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication unavailable",
+        ) from exc
+
+    return CurrentUserResponse.model_validate(user)
+
+
+@router.get("/me", response_model=CurrentUserResponse)
+def read_current_user(
+    current_user: CurrentUserResponse = Depends(get_current_user),
+) -> CurrentUserResponse:
+    """Return the authenticated user's safe public information."""
+    return current_user

@@ -60,3 +60,39 @@ class UserRegistrationResponse(BaseModel):
     is_active: bool
     is_verified: bool
     created_at: datetime
+
+
+class UserLoginRequest(BaseModel):
+    """Request payload for authenticating a user."""
+
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        """Trim and lowercase the login email address."""
+        normalized = value.strip().lower()
+        if not _EMAIL_PATTERN.fullmatch(normalized):
+            raise ValueError("Invalid email address")
+        return normalized
+
+
+class TokenResponse(BaseModel):
+    """Bearer access-token response."""
+
+    access_token: str
+    token_type: str = "bearer"
+
+
+class CurrentUserResponse(BaseModel):
+    """Safe public representation of the authenticated user."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    full_name: str
+    email: str
+    is_active: bool
+    is_verified: bool
+    created_at: datetime

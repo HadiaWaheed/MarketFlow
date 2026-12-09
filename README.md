@@ -7,7 +7,7 @@ MarketFlow is an ongoing software project focused on building an intelligent mar
 The platform is being developed with a modular backend architecture, RESTful APIs, and a managed PostgreSQL database.
 
 > **Project Status:** Active Development  
-> **Current Milestone:** Backend Foundation, Database Integration, ORM Models, Migrations, Security Utilities, and User Registration.
+> **Current Milestone:** Backend Foundation, Database Integration, ORM Models, Migrations, Security Utilities, and Authentication APIs.
 
 ---
 
@@ -200,8 +200,10 @@ FastAPI automatically generates interactive API documentation.
 | GET | `/api/v1/health` | API health check |
 | GET | `/api/v1/health/database` | Database connectivity check |
 | POST | `/api/v1/auth/register` | Register a new user account |
+| POST | `/api/v1/auth/login` | Authenticate a user and return a JWT bearer access token |
+| GET | `/api/v1/auth/me` | Return the current authenticated user; requires a bearer token |
 
-User registration is implemented. Login, authorization, and session-management endpoints remain planned.
+User registration, login, and current-user retrieval are implemented. Authorization and session-management endpoints remain planned.
 
 ---
 
@@ -254,19 +256,23 @@ Security is an important part of MarketFlow's backend architecture.
 
 ### Implemented Security Features
 
-- Argon2 password hashing.
-- Password verification utilities.
-- JWT access-token creation.
-- JWT signature and expiration verification.
+- Argon2 password hashing for registration and password verification for login.
+- JWT access-token creation and HS256 signature verification.
+- User registration and login APIs.
+- Current-user authentication through an `Authorization: Bearer` token.
+- Reusable bearer-token validation for protected endpoints.
 - Required JWT claim validation.
 - JWT secret configuration validation.
 - Minimum JWT secret length checks.
 - Rejection of weak and placeholder JWT secrets.
 - Environment-based secret management.
+- Inactive and deleted user rejection.
 - Database error sanitization.
 - Safe database health-check responses.
 
-**Note:** These are security utilities and configuration foundations. User registration is implemented, while login, authorization, and session-management APIs remain under development.
+Authentication is backed by the Supabase PostgreSQL user model. Protected endpoints validate bearer tokens before loading the current user.
+
+**Note:** Refresh tokens, logout, OAuth providers, and frontend authentication features are not implemented.
 
 ---
 
@@ -287,13 +293,15 @@ python -m pytest backend/tests -v
 | Password hashing and verification | 2 |
 | JWT security and validation | 9 |
 | User registration API | 4 |
+| Login and current-user authentication | 11 |
+| Authentication service layer | 10 |
 | Database health and session management | 8 |
 | API health endpoint | 1 |
-| **Total** | **24** |
+| **Total** | **45** |
 
-**Latest verified result: 24 passed, 0 failed.**
+**Latest verified result: 45 passed, 0 failed.**
 
-The tests cover password hashing, JWT validation, expired and invalid tokens, database health checks, configuration errors, database error sanitization, session cleanup, API health responses, successful registration, duplicate-email rejection, invalid registration input, and safe database failure handling.
+The tests cover password hashing, JWT validation, expired and invalid tokens, database health checks, configuration errors, database error sanitization, session cleanup, API health responses, successful registration, duplicate-email rejection, invalid registration input, login credentials, bearer-token current-user requests, inactive and deleted users, and database failure handling.
 
 ---
 
@@ -308,8 +316,8 @@ The tests cover password hashing, JWT validation, expired and invalid tokens, da
 | 5 | Alembic migrations | Completed |
 | 6 | Password hashing and JWT security utilities | Completed |
 | 7 | User registration API | Completed |
-| 8 | Login and authentication APIs | Next |
-| 9 | User authorization and account management | Planned |
+| 8 | Login and authentication APIs | Completed |
+| 9 | User authorization and account management | Next |
 | 10 | Business profile management APIs | Planned |
 | 11 | Marketing campaign management APIs | Planned |
 | 12 | Content management APIs | Planned |
@@ -361,9 +369,11 @@ MarketFlow has successfully established its initial backend infrastructure.
 - Argon2 password hashing utilities.
 - JWT security utilities.
 - User registration API implementation.
-- Automated backend test suite with 24 passing tests.
+- User login API implementation.
+- Current-user bearer authentication endpoint.
+- Automated backend test suite with 45 passing tests.
 
-**Next milestone:** Implement and test Login and authentication APIs.
+**Next milestone:** Implement and test user authorization and account-management APIs.
 
 ---
 
