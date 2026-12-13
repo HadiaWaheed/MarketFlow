@@ -11,6 +11,7 @@ from app.core.security import (
 )
 from app.db.session import get_db
 from app.schemas.auth import (
+    ChangePasswordRequest,
     CurrentUserResponse,
     TokenResponse,
     UserLoginRequest,
@@ -22,10 +23,13 @@ from app.schemas.auth import (
 from app.services.auth_service import (
     AuthenticationUnavailableError,
     DuplicateEmailError,
+    IncorrectCurrentPasswordError,
     InvalidCredentialsError,
+    PasswordReuseError,
     ProfileUnavailableError,
     UserRegistrationError,
     authenticate_user,
+    change_password,
     create_login_token,
     get_profile,
     get_user_by_id,
@@ -205,3 +209,47 @@ def update_user_profile(
         ) from exc
 
     return UserProfileResponse.model_validate(user)
+
+
+@users_router.post("/me/password")
+def change_user_password(
+    payload: ChangePasswordRequest,
+    current_user: CurrentUserResponse = Depends(get_current_user),
+    db: Session | None = Depends(get_db),
+) -> dict[str, str]:
+    """Change the authenticated user's password safely."""
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password change unavailable",
+        )
+
+    try:
+        change_password(
+            db=db,
+            user_id=str(current_user.id),
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+        )
+    except IncorrectCurrentPasswordError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        ) from exc
+    except PasswordReuseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from the current password",
+        ) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication failed",
+        ) from exc
+    except ProfileUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password change unavailable",
+        ) from exc
+
+    return {"message": "Password changed successfully"}

@@ -4,7 +4,7 @@ import re
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 _EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
@@ -126,3 +126,29 @@ class UserProfileUpdate(BaseModel):
         if not normalized:
             raise ValueError("Full name must not be blank")
         return normalized
+
+
+class ChangePasswordRequest(BaseModel):
+    """Request payload for changing the authenticated user's password."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        """Apply the existing registration password-strength policy."""
+        if not _PASSWORD_PATTERN.fullmatch(value):
+            raise ValueError(
+                "Password must contain uppercase, lowercase, and numeric characters"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def reject_password_reuse(self) -> "ChangePasswordRequest":
+        """Reject a new password identical to the current password."""
+        if self.new_password == self.current_password:
+            raise ValueError("New password must be different from the current password")
+        return self

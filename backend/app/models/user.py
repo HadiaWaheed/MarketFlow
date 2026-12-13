@@ -1,13 +1,19 @@
 """SQLAlchemy ORM model for MarketFlow users."""
 
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, String, Uuid
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.business import Business
 
 
 class User(Base):
@@ -41,3 +47,5 @@ class User(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+    businesses: Mapped[list["Business"]] = relationship(back_populates="owner", cascade="all, delete-orphan")

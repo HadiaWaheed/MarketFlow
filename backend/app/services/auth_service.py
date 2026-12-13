@@ -33,6 +33,14 @@ class ProfileUnavailableError(RuntimeError):
     """Raised when profile data cannot be retrieved or updated safely."""
 
 
+class IncorrectCurrentPasswordError(ValueError):
+    """Raised when the supplied current password does not match."""
+
+
+class PasswordReuseError(ValueError):
+    """Raised when the new password is identical to the current password."""
+
+
 def register_user(db: Session, full_name: str, email: str, password: str) -> User:
     """Create a user account with a normalized email and Argon2 password hash."""
     normalized_email = email.strip().lower()
@@ -124,6 +132,35 @@ def get_profile(db: Session, user_id: str) -> User:
         raise
     except AuthenticationUnavailableError as exc:
         raise ProfileUnavailableError("Profile unavailable") from exc
+
+
+def change_password(
+    db: Session,
+    user_id: str,
+    current_password: str,
+    new_password: str,
+) -> User:
+    """Verify the current password and replace only the user's password hash."""
+    if new_password == current_password:
+        raise PasswordReuseError(
+            "New password must be different from the current password"
+        )
+
+    user = get_profile(db, user_id)
+
+    if not verify_password(current_password, user.hashed_password):
+        raise IncorrectCurrentPasswordError("Current password is incorrect")
+
+    try:
+        user.hashed_password = hash_password(new_password)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+    except SQLAlchemyError as exc:
+        db.rollback()
+        logger.error("Password change failed: exception=%s", type(exc).__name__)
+        raise ProfileUnavailableError("Password change failed") from exc
 
 
 def update_profile(db: Session, user_id: str, full_name: str) -> User:
