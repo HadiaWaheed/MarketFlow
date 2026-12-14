@@ -1,0 +1,208 @@
+:root,
+:root[data-theme='light'] {
+  --brand-primary: #142B3B;
+  --brand-secondary: #167C80;
+  --brand-accent: #D7A66A;
+  --background: #F5F3EE;
+  --background-alt: #ECEAE3;
+  --surface: #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --surface-muted: #F8F7F3;
+  --surface-elevated: #FFFFFF;
+  --border: #E5E2DA;
+  --border-strong: #D6D1C5;
+  --text-primary: #142B3B;
+  --text-secondary: #52616A;
+  --text-tertiary: #7B898F;
+  --accent: #167C80;
+  --accent-strong: #12666A;
+  --accent-soft: #E7F1EF;
+  --gold: #D7A66A;
+  --gold-soft: #F4EBDD;
+  --violet: #D7A66A;
+  --success: #167C80;
+  --danger: #A45A50;
+  --shadow: 0 14px 38px rgba(20, 43, 59, 0.08), 0 3px 10px rgba(20, 43, 59, 0.04);
+  --sidebar: #FBFAF7;
+}
+
+:root[data-theme='dark'] {
+  --brand-primary: #142B3B;
+  --brand-secondary: #167C80;
+  --brand-accent: #D7A66A;
+  --background: #101D27;
+  --background-alt: #14232E;
+  --surface: #1B2C37;
+  --surface-solid: #1B2C37;
+  --surface-muted: #233642;
+  --surface-elevated: #233642;
+  --border: #30434D;
+  --border-strong: #405663;
+  --text-primary: #F5F3EE;
+  --text-secondary: #C0CBCB;
+  --text-tertiary: #91A2A5;
+  --accent: #167C80;
+  --accent-strong: #70B9B6;
+  --accent-soft: #203D43;
+  --gold: #D7A66A;
+  --gold-soft: #3A352B;
+  --violet: #D7A66A;
+  --success: #70B9B6;
+  --danger: #DA9A8F;
+  --shadow: 0 18px 44px rgba(5, 12, 18, 0.28), 0 4px 12px rgba(5, 12, 18, 0.18);
+  --sidebar: #111F29;
+}
+
+html,
+body {
+  background: var(--background);
+}
+
+body {
+  background-image: none;
+}
+
+.brand-mark {
+  color: #F5F3EE;
+  background: var(--brand-primary);
+  box-shadow: 0 8px 20px rgba(20, 43, 59, 0.16);
+}
+
+.sidebar {
+  background: var(--sidebar);
+  backdrop-filter: blur(14px);
+}
+
+.nav-link:hover,
+.profile-avatar,
+.feature-icon,
+.empty-icon,
+.setup-icon,
+.upcoming-icon {
+  background: var(--accent-soft);
+}
+
+.nav-link.is-active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.theme-toggle,
+.icon-button,
+.surface,
+.sidebar-status,
+.nav-upcoming,
+.foundation-badge,
+.architecture-flow span,
+.setup-item > small,
+.status-row b {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.theme-icon.is-visible,
+.status-card-heading svg,
+.architecture-label svg,
+.workspace-label,
+.dashboard-kicker,
+.empty-icon,
+.profile-avatar,
+.upcoming-card > span,
+.setup-item strong,
+.section-heading span,
+.eyebrow,
+.hero-copy h1 span {
+  color: var(--accent-strong);
+}
+
+.status-row b.connected,
+.setup-item > small,
+.status-indicator.connected,
+.foundation-badge svg,
+.setup-icon {
+  color: var(--success);
+}
+
+.status-indicator.connected {
+  background: var(--success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.status-indicator.checking {
+  background: var(--gold);
+}
+
+.status-row b.unavailable,
+.status-indicator.unavailable {
+  color: var(--danger);
+}
+
+.status-indicator.unavailable {
+  background: var(--danger);
+}
+
+.workspace-hero-card:before,
+.hero-panel,
+.foundation-card:hover,
+.surface,
+.architecture-strip,
+.workspace-hero-card,
+.status-card,
+.setup-card,
+.workspace-empty-card,
+.setup-item,
+.upcoming-card {
+  background: var(--surface-solid);
+}
+
+.workspace-hero-card:before {
+  background: linear-gradient(105deg, var(--surface-solid) 52%, var(--accent-soft));
+}
+
+.hero-panel {
+  background: linear-gradient(135deg, var(--surface-solid) 58%, var(--accent-soft));
+}
+
+.empty-icon.violet,
+.phase-chip,
+.nav-upcoming,
+.profile-avatar {
+  color: var(--brand-accent);
+  background: var(--gold-soft);
+}
+
+.orb-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-secondary) 18%, transparent), transparent 68%);
+}
+
+.ui-button-primary {
+  color: #FFFFFF;
+  background: var(--brand-secondary);
+  box-shadow: 0 8px 18px rgba(22, 124, 128, 0.16);
+}
+
+.ui-button-primary:hover {
+  background: var(--accent-strong);
+}
+
+.ui-button-secondary {
+  border-color: var(--border);
+  color: var(--text-primary);
+  background: var(--surface);
+}
+
+.mobile-overlay {
+  background: rgba(16, 29, 39, 0.48);
+}
+
+input,
+textarea,
+select,
+[role='dialog'],
+[role='menu'],
+[role='tooltip'] {
+  border-color: var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+}

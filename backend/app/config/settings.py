@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     database_url: str | None = None
     jwt_secret_key: str | None = None
     jwt_access_token_expire_minutes: int = Field(default=30, gt=0)
+    allowed_cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE,

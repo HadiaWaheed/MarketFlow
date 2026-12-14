@@ -2,28 +2,29 @@
 
 **An AI-Powered Marketing Growth Platform**
 
-MarketFlow is an ongoing software project focused on building an intelligent marketing growth platform that helps businesses discover opportunities, plan campaigns, manage content, and improve marketing performance through AI-powered workflows and integrations.
+MarketFlow is an AI-powered marketing growth platform designed to help businesses manage their marketing operations, organize campaigns, create content, and understand their marketing performance through a unified platform.
 
-The platform is being developed with a modular backend architecture, RESTful APIs, and a managed PostgreSQL database.
+The project combines a **FastAPI backend, React frontend, and Supabase PostgreSQL database**, with a long-term vision of integrating AI agents, intelligent workflows, and external marketing platforms.
 
 > **Project Status:** Active Development  
-> **Current Milestone:** Backend Foundation, Database Integration, ORM Models, Migrations, Security Utilities, and Authentication APIs.
+> **Current Milestone:** Backend APIs, Supabase Integration, Authentication, and React Frontend Foundation Completed.
 
 ---
 
 ## 🎯 Project Vision
 
-The goal of MarketFlow is to build an intelligent marketing growth platform that helps businesses:
+MarketFlow aims to help businesses:
 
 - Discover marketing opportunities.
-- Plan and organize marketing campaigns.
-- Generate marketing content using AI.
-- Manage content across social media platforms.
-- Analyze marketing performance.
+- Manage business profiles and marketing campaigns.
+- Create and organize marketing content.
+- Monitor marketing performance and analytics.
+- Generate marketing strategies using AI.
 - Automate repetitive marketing workflows.
+- Connect with social media and external marketing platforms.
 - Use AI agents with human approval before important actions.
 
-These capabilities are part of the long-term vision and will be implemented progressively.
+AI-powered capabilities will be introduced progressively as the platform evolves.
 
 ---
 
@@ -34,36 +35,81 @@ These capabilities are part of the long-term vision and will be implemented prog
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
-| FastAPI | Backend framework for building REST APIs |
+| FastAPI | REST API development |
 | SQLAlchemy | Database ORM |
-| Alembic | Database schema migrations |
+| Alembic | Database migrations |
 | Pydantic Settings | Application configuration |
-| Python-dotenv | Environment variable management |
-| Psycopg 3 | PostgreSQL database driver |
-| PyJWT | JWT creation and verification |
-| Argon2 | Secure password hashing |
+| Psycopg 3 | PostgreSQL driver |
+| Argon2 | Password hashing |
+| PyJWT | JWT authentication |
+| Pytest | Backend testing |
+| HTTPX | API testing |
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React 19 | User interface |
+| TypeScript | Type safety |
+| Vite | Development and build tooling |
+| Tailwind CSS | Styling |
+| Framer Motion | UI animations |
+| Three.js | 3D visual elements |
+| React Three Fiber | 3D rendering in React |
+| React Router | Client-side routing |
+| TanStack Query | Server-state management |
+| Recharts | Analytics visualizations |
+| Lucide React | Icons |
+| Vitest | Frontend testing |
+| Testing Library | Component testing |
+| Oxlint | Code linting |
 
 ### Database
 
 - **Supabase PostgreSQL** – Managed relational database.
-
-### Testing
-
-| Technology | Purpose |
-|---|---|
-| Pytest | Automated testing |
-| HTTPX | API testing support |
-| FastAPI TestClient | Endpoint testing |
+- SQLAlchemy ORM for database operations.
+- Alembic for schema migrations.
 
 ### Planned AI Technologies
 
 - LangChain
 - LangGraph
 - LangSmith
+- Retrieval-Augmented Generation (RAG)
 - Model Context Protocol (MCP)
 - Large Language Models (LLMs)
 - External AI and social media APIs
-- Retrieval-Augmented Generation (RAG)
+
+---
+
+## 🏗️ Architecture
+
+MarketFlow follows a modular full-stack architecture.
+
+```text
+                 MARKETFLOW
+                     |
+          React + TypeScript Frontend
+                     |
+              REST API Requests
+                     |
+              FastAPI Backend
+                     |
+       +-------------+-------------+
+       |             |             |
+   Authentication  Business     Marketing
+       |            Management   Management
+       |             |             |
+       +-------------+-------------+
+                     |
+               SQLAlchemy ORM
+                     |
+              Supabase PostgreSQL
+                     |
+              Persistent Data
+```
+
+The frontend communicates with the backend through REST APIs. The backend manages authentication, business data, campaigns, content, and analytics.
 
 ---
 
@@ -75,33 +121,40 @@ MarketFlow/
 ├── backend/
 │   ├── alembic/
 │   │   └── versions/
-│   │
 │   ├── app/
 │   │   ├── api/
 │   │   │   └── v1/
 │   │   │       ├── endpoints/
 │   │   │       └── router.py
-│   │   │
 │   │   ├── config/
-│   │   │   └── settings.py
-│   │   │
 │   │   ├── core/
-│   │   │   └── security.py
-│   │   │
 │   │   ├── db/
-│   │   │   ├── base.py
-│   │   │   └── session.py
-│   │   │
 │   │   ├── models/
-│   │   │   └── user.py
-│   │   │
+│   │   ├── schemas/
+│   │   ├── services/
 │   │   └── main.py
-│   │
 │   ├── tests/
-│   │   ├── unit/
-│   │   └── test_security.py
-│   │
 │   └── alembic.ini
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── layout/
+│   │   │   ├── theme/
+│   │   │   └── ui/
+│   │   ├── features/
+│   │   │   └── auth/
+│   │   ├── lib/
+│   │   ├── pages/
+│   │   ├── styles/
+│   │   ├── test/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json
+│   └── vite.config.ts
 │
 ├── .env.example
 ├── .gitignore
@@ -109,7 +162,7 @@ MarketFlow/
 └── README.md
 ```
 
-*Note: This represents the main project structure. Additional modules and files will be added as development progresses.*
+*Note: This is a representative structure. Individual modules contain additional files and components.*
 
 ---
 
@@ -122,54 +175,61 @@ git clone https://github.com/HadiaWaheed/MarketFlow.git
 cd MarketFlow
 ```
 
-### 2. Create a Virtual Environment
+### 2. Backend Setup
 
-```bash
+Create a virtual environment:
+
+```powershell
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activate it:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Dependencies
+Install dependencies:
 
-```bash
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 3. Configure Environment Variables
 
 Create a `.env` file in the project root.
 
-Use `.env.example` as a reference and configure the required environment variables.
-
-Example:
+Use `.env.example` as a reference.
 
 ```env
 DATABASE_URL="YOUR_SUPABASE_POSTGRESQL_CONNECTION_URL"
 JWT_SECRET_KEY="YOUR_GENERATED_SECRET"
 JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
+ALLOWED_CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 ```
 
-Generate a secure JWT secret using:
+Generate a secure JWT secret:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-**Important:**
+**Security Notes:**
 
-- Never commit your `.env` file.
+- Never commit `.env`.
 - Never expose database passwords or JWT secrets.
 - Keep `.env.example` free of real credentials.
-- Use your own Supabase connection details.
+- MarketFlow uses Supabase PostgreSQL as its managed database.
 
----
+### 4. Apply Database Migrations
 
-## 🚀 Running the Backend
+From the project root:
+
+```powershell
+python -m alembic -c backend/alembic.ini upgrade head
+```
+
+### 5. Run the Backend
 
 From the project root:
 
@@ -177,64 +237,137 @@ From the project root:
 uvicorn app.main:app --app-dir backend --reload
 ```
 
-The backend will run at:
+Backend URL:
 
-```text
-http://127.0.0.1:8000
+`http://127.0.0.1:8000`
+
+API documentation:
+
+- Swagger: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
+
+### 6. Frontend Setup
+
+Open another terminal:
+
+```powershell
+cd frontend
+npm install
 ```
 
-### Interactive API Documentation
+Create a frontend `.env` using `.env.example`:
 
-FastAPI automatically generates interactive API documentation.
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
 
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
+Run the frontend:
+
+```powershell
+npm run dev
+```
+
+The frontend is available at:
+
+`http://localhost:5173`
 
 ---
 
-## 🔌 Current REST API Endpoints
+## 🔌 Backend API Endpoints
+
+All versioned API endpoints use the `/api/v1` prefix.
+
+### Health
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | API root |
 | GET | `/api/v1/health` | API health check |
 | GET | `/api/v1/health/database` | Database connectivity check |
-| POST | `/api/v1/auth/register` | Register a new user account |
-| POST | `/api/v1/auth/login` | Authenticate a user and return a JWT bearer access token |
-| GET | `/api/v1/auth/me` | Return the current authenticated user; requires a bearer token |
 
-User registration, login, and current-user retrieval are implemented. Authorization and session-management endpoints remain planned.
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Register a new account |
+| POST | `/api/v1/auth/login` | Authenticate and receive an access token |
+| GET | `/api/v1/auth/me` | Retrieve the authenticated user |
+
+### User Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/users/me` | Retrieve user profile |
+| PATCH | `/api/v1/users/me` | Update user profile |
+| POST | `/api/v1/users/me/password` | Change account password |
+
+### Business Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/businesses/` | Create a business |
+| GET | `/api/v1/businesses/` | List businesses |
+| GET | `/api/v1/businesses/{business_id}` | Retrieve a business |
+| PATCH | `/api/v1/businesses/{business_id}` | Update a business |
+| DELETE | `/api/v1/businesses/{business_id}` | Delete a business |
+
+### Campaign Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/businesses/{business_id}/campaigns/` | Create a campaign |
+| GET | `/api/v1/businesses/{business_id}/campaigns/` | List business campaigns |
+| GET | `/api/v1/campaigns/{campaign_id}` | Retrieve a campaign |
+| PATCH | `/api/v1/campaigns/{campaign_id}` | Update a campaign |
+| DELETE | `/api/v1/campaigns/{campaign_id}` | Delete a campaign |
+
+### Content Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/v1/businesses/{business_id}/content/` | Create content |
+| GET | `/api/v1/businesses/{business_id}/content/` | List business content |
+| GET | `/api/v1/content/{content_id}` | Retrieve content |
+| PATCH | `/api/v1/content/{content_id}` | Update content |
+| DELETE | `/api/v1/content/{content_id}` | Delete content |
+
+### Analytics
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/businesses/{business_id}/analytics/overview` | Business analytics overview |
+| GET | `/api/v1/businesses/{business_id}/analytics/campaigns` | Campaign analytics |
+| GET | `/api/v1/businesses/{business_id}/analytics/content` | Content analytics |
+
+Protected endpoints require an authenticated bearer access token.
 
 ---
 
 ## 🗄️ Database Architecture
 
-MarketFlow uses **Supabase PostgreSQL** as its managed relational database.
+MarketFlow uses **Supabase PostgreSQL**.
 
-The implemented database foundation includes:
+The database foundation includes:
 
-- SQLAlchemy engine configuration.
-- Psycopg 3 PostgreSQL driver.
-- Reusable database session factory.
+- SQLAlchemy engine and session management.
 - Environment-based database configuration.
 - Database session dependency.
-- Database health monitoring using `SELECT 1`.
-- Safe handling of missing or invalid database configuration.
-- SQLAlchemy declarative base.
-- User ORM model.
-- Alembic migration configuration.
+- Database health monitoring.
+- Declarative ORM base.
+- Alembic migration management.
+- User, Business, Campaign, and Content data models.
 
-### Current Database Models
+### Database Models
 
-| Model | Description | Status |
-|---|---|---|
-| User | Application user account | Implemented |
+| Model | Purpose |
+|---|---|
+| User | User accounts and authentication |
+| Business | Business profile information |
+| Campaign | Marketing campaign records |
+| Content | Marketing content records |
 
-### Database Migrations
+Database migrations are managed through Alembic.
 
-Alembic is used to manage database schema changes.
-
-Check the current migration:
+Check migration status:
 
 ```powershell
 python -m alembic -c backend/alembic.ini current
@@ -246,62 +379,100 @@ Apply migrations:
 python -m alembic -c backend/alembic.ini upgrade head
 ```
 
-The initial users table migration has been successfully applied to Supabase PostgreSQL.
-
 ---
 
-## 🔐 Security Foundation
+## 🔐 Security
 
-Security is an important part of MarketFlow's backend architecture.
+Implemented security features include:
 
-### Implemented Security Features
-
-- Argon2 password hashing for registration and password verification for login.
-- JWT access-token creation and HS256 signature verification.
-- User registration and login APIs.
-- Current-user authentication through an `Authorization: Bearer` token.
-- Reusable bearer-token validation for protected endpoints.
-- Required JWT claim validation.
-- JWT secret configuration validation.
-- Minimum JWT secret length checks.
-- Rejection of weak and placeholder JWT secrets.
-- Environment-based secret management.
+- Argon2 password hashing.
+- JWT access-token creation and verification.
+- HS256 JWT signature validation.
+- JWT secret strength validation.
+- Bearer-token authentication.
+- Protected API endpoints.
+- Authenticated user retrieval.
+- User-specific data access controls.
 - Inactive and deleted user rejection.
 - Database error sanitization.
-- Safe database health-check responses.
+- Configurable CORS origins.
+- Frontend token handling through session storage.
+- Automatic handling of unauthorized API responses.
 
-Authentication is backed by the Supabase PostgreSQL user model. Protected endpoints validate bearer tokens before loading the current user.
-
-**Note:** Refresh tokens, logout, OAuth providers, and frontend authentication features are not implemented.
+The frontend uses an authorization bearer token for authenticated API requests. Tokens are stored in browser session storage rather than local storage.
 
 ---
 
-## 🧪 Testing
+## 🖥️ Frontend Features
 
-MarketFlow uses Pytest for automated backend testing.
+The React frontend foundation has been implemented with the following features:
 
-Run the complete test suite:
+- Login and registration pages.
+- Authentication provider and protected routes.
+- Application shell and navigation.
+- Dashboard page.
+- Business management interface.
+- Campaign management interface.
+- Content management interface.
+- Analytics page.
+- Account settings page.
+- Light and dark theme support.
+- Reusable UI components.
+- API client integration.
+- TypeScript API types.
+- Lazy-loaded application routes.
+- Motion and 3D visual components.
+
+The frontend is connected to the FastAPI backend. Data-driven sections use API integration rather than relying on hardcoded demonstration metrics.
+
+---
+
+## 🧪 Testing and Code Quality
+
+### Backend Testing
+
+Run the backend test suite:
 
 ```powershell
 python -m pytest backend/tests -v
 ```
 
-### Latest Verified Test Results
+**Previously verified backend result:** 78 tests passed.
 
-| Test Category | Passed |
+### Frontend Testing
+
+Run frontend tests:
+
+```powershell
+cd frontend
+npm run test
+```
+
+**Latest verified result:**
+
+| Test File | Passed |
 |---|---:|
-| Password hashing and verification | 2 |
-| JWT security and validation | 9 |
-| User registration API | 4 |
-| Login and current-user authentication | 11 |
-| Authentication service layer | 10 |
-| Database health and session management | 8 |
-| API health endpoint | 1 |
-| **Total** | **45** |
+| API tests | 3 |
+| Authentication provider tests | 3 |
+| **Total** | **6** |
 
-**Latest verified result: 45 passed, 0 failed.**
+### Frontend Linting
 
-The tests cover password hashing, JWT validation, expired and invalid tokens, database health checks, configuration errors, database error sanitization, session cleanup, API health responses, successful registration, duplicate-email rejection, invalid registration input, login credentials, bearer-token current-user requests, inactive and deleted users, and database failure handling.
+```powershell
+npm run lint
+```
+
+**Latest verified result:** 0 warnings and 0 errors.
+
+### Production Build
+
+```powershell
+npm run build
+```
+
+**Latest verified result:** TypeScript compilation and Vite production build completed successfully.
+
+The build currently reports a large JavaScript chunk warning, which is a future performance-optimization task.
 
 ---
 
@@ -310,71 +481,82 @@ The tests cover password hashing, JWT validation, expired and invalid tokens, da
 | Phase | Module | Status |
 |---|---|---|
 | 1 | Project setup and backend foundation | Completed |
-| 2 | FastAPI REST API structure | Completed |
+| 2 | FastAPI REST API architecture | Completed |
 | 3 | Supabase PostgreSQL integration | Completed |
-| 4 | SQLAlchemy ORM and User model | Completed |
+| 4 | SQLAlchemy ORM and database models | Completed |
 | 5 | Alembic migrations | Completed |
-| 6 | Password hashing and JWT security utilities | Completed |
-| 7 | User registration API | Completed |
-| 8 | Login and authentication APIs | Completed |
-| 9 | User authorization and account management | Next |
-| 10 | Business profile management APIs | Planned |
-| 11 | Marketing campaign management APIs | Planned |
-| 12 | Content management APIs | Planned |
-| 13 | Analytics and reporting APIs | Planned |
-| 14 | Frontend development | Planned |
-| 15 | AI agent architecture | Planned |
-| 16 | LangChain and LangGraph workflows | Planned |
-| 17 | RAG and MCP integrations | Planned |
-| 18 | Social media integrations | Planned |
-| 19 | Testing, monitoring, and deployment | Planned |
+| 6 | Password hashing and JWT security | Completed |
+| 7 | User registration and login | Completed |
+| 8 | User profile and account management APIs | Completed |
+| 9 | Business management APIs | Completed |
+| 10 | Campaign management APIs | Completed |
+| 11 | Content management APIs | Completed |
+| 12 | Business analytics APIs | Completed |
+| 13 | React and TypeScript frontend foundation | Completed |
+| 14 | Frontend authentication integration | Completed |
+| 15 | Frontend testing, linting, and production build | Completed |
+| 16 | Frontend UI refinement and performance optimization | In Progress |
+| 17 | Advanced dashboard and UX improvements | Planned |
+| 18 | AI agent architecture | Planned |
+| 19 | LangChain and LangGraph workflows | Planned |
+| 20 | RAG and MCP integrations | Planned |
+| 21 | Social media integrations | Planned |
+| 22 | Testing, monitoring, and deployment | Planned |
 
 ---
 
 ## 🤖 Future AI Capabilities
 
-The long-term objective is to introduce intelligent AI agents that can:
+The long-term goal is to introduce intelligent AI agents that can:
 
 - Identify marketing opportunities.
 - Research competitors and market trends.
-- Generate content ideas and campaign strategies.
-- Prepare social media content.
-- Analyze marketing performance.
-- Recommend growth strategies.
-- Execute approved marketing workflows through integrations.
+- Generate marketing content and campaign strategies.
+- Recommend business growth opportunities.
+- Analyze campaign and content performance.
+- Prepare social media publishing workflows.
+- Integrate with external marketing platforms.
 
-Important actions will follow a human-in-the-loop approval process, keeping business owners in control.
-
----
-
-## 🤝 Contributing
-
-MarketFlow is currently under active development.
-
-Suggestions, ideas, and feedback are welcome. Project architecture, documentation, and contribution guidelines will continue to evolve.
+Important business actions will follow a **human-in-the-loop approval process**, allowing business owners to review and approve actions before execution.
 
 ---
 
 ## 📌 Current Project Status
 
-MarketFlow has successfully established its initial backend infrastructure.
+MarketFlow has progressed from a backend-only foundation into a full-stack application.
 
-**Completed so far:**
+### Completed
 
-- FastAPI backend foundation.
-- Supabase PostgreSQL connection.
-- SQLAlchemy database setup.
-- User database model.
-- Alembic migration applied.
-- Argon2 password hashing utilities.
-- JWT security utilities.
-- User registration API implementation.
-- User login API implementation.
-- Current-user bearer authentication endpoint.
-- Automated backend test suite with 45 passing tests.
+- FastAPI backend.
+- Supabase PostgreSQL integration.
+- SQLAlchemy ORM and Alembic migrations.
+- Authentication and account-management APIs.
+- Business, Campaign, and Content CRUD APIs.
+- Analytics APIs.
+- React 19 and TypeScript frontend.
+- Authentication and protected routes.
+- Frontend API integration.
+- Dashboard and application modules.
+- Light and dark themes.
+- Frontend automated tests.
+- Linting and production build verification.
 
-**Next milestone:** Implement and test user authorization and account-management APIs.
+### Current Focus
+
+**Frontend UI refinement, dashboard experience, responsive design, and performance optimization.**
+
+### Future Direction
+
+The next major development stage is to transform MarketFlow into an intelligent marketing platform with AI agents, RAG, MCP, and external integrations.
 
 ---
 
-**Built with Python, FastAPI, SQLAlchemy, and Supabase PostgreSQL.**
+## 🤝 Contributing
+
+MarketFlow is an actively developed project.
+
+Suggestions, feedback, and contributions are welcome as the architecture and features continue to evolve.
+
+---
+
+**Built with Python, FastAPI, React, TypeScript, and Supabase PostgreSQL.**
